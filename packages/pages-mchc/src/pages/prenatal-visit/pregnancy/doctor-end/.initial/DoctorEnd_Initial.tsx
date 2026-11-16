@@ -29,6 +29,9 @@ export interface IDoctorEnd_InitialProps {
   // setDiagnosesList(l: IMchc_Doctor_Diagnoses[]): void
   // diagnosesList: IMchc_Doctor_Diagnoses[]
 
+  /** 默认激活的 tab（用于打开页面时自动跳转到诊断处理） */
+  defaultTabKey?: string
+
   id?: TIdType
 
 
@@ -40,6 +43,8 @@ const allTabs = tabContents.map((tab, i) => ({
   className: tab.ClassName,
   Content: tab,
 }));
+/** 诊断处理 tab 的 key（对应 tabContents 中 ZDCL 的下标） */
+export const DIAGNOSIS_TAB_KEY = 'tab-7'
 function DoctorEnd_Initial(props: IDoctorEnd_InitialProps) {
 
   const {
@@ -58,8 +63,16 @@ function DoctorEnd_Initial(props: IDoctorEnd_InitialProps) {
 
   const [cur_step, set_cur_step] = useState(allTabs[0].key)
   const forms = useRef(Array(10).fill(0).map(_ => Form.useForm()[0]))
+  // 用户是否手动切换过 tab（手动切换后不再自动跳转）
+  const tab_changed_by_user = useRef(false)
 
   const [disabled_save, set_disabled_save] = useState(false)
+
+  useEffect(() => {
+    if (props.defaultTabKey && !tab_changed_by_user.current) {
+      set_cur_step(props.defaultTabKey)
+    }
+  }, [props.defaultTabKey])
 
   useEffect(() => {
 
@@ -149,6 +162,7 @@ function DoctorEnd_Initial(props: IDoctorEnd_InitialProps) {
         activeKey={cur_step}
         className="prenatal-visit-main_initial-tabs"
         onChange={(_next) => {
+          tab_changed_by_user.current = true
           set_cur_step(_next)
         }}
       >
