@@ -11,7 +11,7 @@ const RenderContentWrap = lazy(() => import('./RenderContentWrap'))
 
 
 export default function CaseNew(props: ICaseReport) {
-  const { modType, id } = props
+  const { relateType, id } = props
   const { config } = use_provoke('config')
   const [siderPanels, set_siderPanels] = useState<IDataItem[]>([])
 
@@ -24,7 +24,7 @@ export default function CaseNew(props: ICaseReport) {
     set_activeItem(item)
   }
 
-  const params = { pregnancyId: id, modType }
+  const params = { relateId: id, relateType }
 
   useEffect(() => {
 
@@ -66,7 +66,8 @@ export default function CaseNew(props: ICaseReport) {
   };
   async function init() {
 
-    const ttt = await request.get<AnyObject>('/api/caseRegister/getCaseRegisterType', { params })
+    const ttt = await request.get<AnyObject>('/api/ic/getModels', { params })
+    // const ttt = await request.get<AnyObject>('/api/caseRegister/getCaseRegisterType', { params })
     const options = isArray(ttt.data) ? ttt.data : Object.entries(ttt.data).map(arr => ({ code: arr[0], name: arr[1] }))
     set_surgeryTemplates(options)
     fetch_data()
@@ -80,8 +81,8 @@ export default function CaseNew(props: ICaseReport) {
       id: null,
       code: fuck_type.code,
       name: fuck_type.name,
-      modType,
-      pregnancyId: id
+      relateType,
+      relateId: id
     };
     newSiderPanels.push(newItem);
     set_visible(false)
@@ -141,6 +142,7 @@ export default function CaseNew(props: ICaseReport) {
       return <Empty style={{ padding: 128 }} description={<MyButton primary btn_text='暂无数据，请选择模板内容' onClick={open_modal} />} />
     }
     return <RenderContentWrap
+      relateType={relateType}
       activeItemCache={activeItemCache}
       activeItem={activeItem}
     />
