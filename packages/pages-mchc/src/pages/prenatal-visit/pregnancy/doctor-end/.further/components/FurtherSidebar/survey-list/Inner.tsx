@@ -111,11 +111,10 @@ function SurverList(props: IProps) {
     <Modal
       className="survey-list"
       width="96vw"
-      // centered
+      centered
       footer={isAllPregnancies ? null : buttons}
       title={null}
       styles={{
-        content: { top: 84, padding: 8 },
         body: { height: '72vh', overflowY: 'auto' }
       }}
       open={isShowListModal}

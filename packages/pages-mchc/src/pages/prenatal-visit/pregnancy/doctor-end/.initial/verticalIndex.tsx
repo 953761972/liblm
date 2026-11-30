@@ -66,7 +66,9 @@ function DoctorEnd_Initial_Vertical(props: IDoctorEnd_InitialProps) {
     function verticlaHandleSubmit() {
         const values = form.getFieldsValue()
         const prenatalExam_first = get(allData, ['prenatalExam', 'first'])
+        const prenatalExam_last = get(allData, ['prenatalExam', 'last'])
         set(values, ['prenatalExam', 'first'], prenatalExam_first)
+        set(values, ['prenatalExam', 'last'], prenatalExam_last)
         handleSave(values)
     }
 
@@ -76,6 +78,8 @@ function DoctorEnd_Initial_Vertical(props: IDoctorEnd_InitialProps) {
             mchcEvent.emit('outpatient', { type: '刷新头部' })
 
             check_edd_by_nt(res)
+            setAllData(res)
+            form.setFieldsValue(res)
         })
     }
 
