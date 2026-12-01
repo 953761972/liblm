@@ -25,7 +25,7 @@ export function HighRiskFlash({ id, ...prps }: Iprops) {
 
 
     return (
-        <div>
+        <div className="high-risk-container">
             {map(highriskData, (item, index) => {
                 return (
                     <div className="mian-content">

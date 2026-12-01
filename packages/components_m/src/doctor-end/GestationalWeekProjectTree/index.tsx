@@ -77,7 +77,8 @@ export default function GestationalWeekProjectTree(props: IProps) {
     return (
         <div className={styles["gestational-week-project-tree"]}>
             <div className={styles["gestational-week-project-tree-btns"]}>
-                <a
+                {/* 暂无特别效果，先屏蔽 */}
+                {/* <a
                     className={classnames(styles['center-button'], {
                         [styles['background-grey']]: !showCenter,
                         [styles['background-blue']]: showCenter,
@@ -86,7 +87,7 @@ export default function GestationalWeekProjectTree(props: IProps) {
                     href="#current"
                 >
                     <MyIcon value='AimOutlined' />
-                </a>
+                </a> */}
                 <a
                     className={classnames({
                         [styles['background-grey']]: !showAbnormal,
