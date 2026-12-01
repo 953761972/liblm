@@ -35,6 +35,7 @@ export default function HeaderInfoInner(props: IHeaderInfoProps) {
         量表拓展 = [],
         护士端_禁止编辑高危因素_传染病,
         highriskType,
+        标签管理非管理员启用
     } = use_provoke((s) => s.config)
 
 
@@ -533,7 +534,7 @@ export default function HeaderInfoInner(props: IHeaderInfoProps) {
                                 })}
                             </>
 
-                            {headerInfo?.labelEnabled && (
+                            {(标签管理非管理员启用 ? headerInfo?.labelEnabled : mchcEnv.isAdmin) && (
                                 <Tag
                                     icon={<MyIcon value="PlusOutlined" />}
                                     style={{ cursor: 'pointer' }}

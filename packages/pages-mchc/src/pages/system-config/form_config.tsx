@@ -168,6 +168,18 @@ export default defineFormConfig(
                             layout: '1/2',
                         },
                         {
+                            label: '标签库维护非管理员启用',
+                            name: '标签库维护非管理员启用',
+                            inputType: 'MSW',
+                            layout: '1/2',
+                        },
+                        {
+                            label: '标签管理非管理员启用',
+                            name: '标签管理非管理员启用',
+                            inputType: 'MSW',
+                            layout: '1/2',
+                        },
+                        {
                             label: '产后信息拓展',
                             name: '产后信息拓展',
                             inputType: 'MyEditTable',
@@ -284,7 +296,7 @@ export default defineFormConfig(
                             inputProps: {},
                             layout: '1/3',
                         },
-   
+
 
                         {
                             label: '看诊审核限制',

@@ -74,6 +74,8 @@ export type ISystemConfig = Partial<{
     本地http签名格式?: 'json(默认)' | 'formdata' | 'json_formdata' | 'searchparams'
     本地http签名净化?: boolean
     顶部工具栏隐藏?: boolean
+    标签库维护非管理员启用?: boolean
+    标签管理非管理员启用?: boolean
     styles?: Partial<{
         compact: boolean
         darkTheme: boolean

@@ -8,6 +8,7 @@ import { map, filter, includes, isEmpty, find } from 'lodash'
 import classNames from 'classnames'
 import styles from './index.module.less'
 import { mchcEnv } from '@lm_fe/env'
+import { use_provoke } from '@lm_fe/provoke'
 
 // 获取门诊病历头部个人信息栏标签
 async function getTagLabels(key?: string) {
@@ -24,7 +25,7 @@ function CustomTag({ id, dataSource, ...props }: CustomTagProps) {
     const [tagsLib, setTagsLib] = useState([]) // 标签库
     const [tags, setTags] = useState([])
     const [targetTags, setTargetTags] = useState([]) // 显示在右侧框数据
-
+    const { config } = use_provoke('config')
     const [selectedTag, setSelectedTag] = useState()
 
     useEffect(() => {
@@ -192,7 +193,7 @@ function CustomTag({ id, dataSource, ...props }: CustomTagProps) {
                 </div>
             </Flex>
             <div>
-                <Button disabled={!mchcEnv.isAdmin} icon={<MyIcon value="EditOutlined" />} onClick={open标签库管理}>
+                <Button disabled={config.标签库维护非管理员启用 ? false : !mchcEnv.isAdmin} icon={<MyIcon value="EditOutlined" />} onClick={open标签库管理}>
                     标签库维护
                 </Button>
             </div>
