@@ -21,7 +21,8 @@ function FormAnchorWrap({ bf_config, children }: { bf_config: any; children: Rea
         return () => {}
     }, [bf_config])
 
-    if (!form_anchor || isEmpty(form_anchor)) return <>{children}</>
+    if (!form_anchor || isEmpty(form_anchor)) return <div style={{ height: '100%', overflowY: 'auto' }}>{children}</div>
+
     return (
         <div
             id="Form-Anchor-Container"
