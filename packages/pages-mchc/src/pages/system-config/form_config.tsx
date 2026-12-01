@@ -258,6 +258,12 @@ export default defineFormConfig(
                             layout: '1/3',
                         },
                         {
+                            label: '使用废弃的量表模块',
+                            name: '医生端_使用废弃的量表模块',
+                            inputType: 'MSW',
+                            layout: '1/3',
+                        },
+                        {
                             label: '复诊按钮浮动',
                             name: '医生端_复诊按钮浮动',
                             inputType: 'MS',

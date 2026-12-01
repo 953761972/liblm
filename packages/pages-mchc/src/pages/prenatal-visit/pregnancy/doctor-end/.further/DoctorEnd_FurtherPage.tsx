@@ -79,7 +79,9 @@ function DoctorEnd_Further(props: IDoctorEnd_FurtherProps) {
   function get_default_value(): AnyObject {
     return {
       // visitDate: getFutureDate(0),
-      gestationalWeek: headerInfo?.gesweek,
+      // gestationalWeek: headerInfo?.gesweek,
+      // 2026年11月30日
+      gestationalWeek: headerInfo?.curgesweek,
       outpatientNO: headerInfo?.outpatientNO,
       pregnancyId: outEmrId,
       outEmrId,
