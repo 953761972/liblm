@@ -66,7 +66,6 @@ export type ISystemConfig = Partial<{
     头部信息拓展?: ICommonOption[]
     产后信息拓展?: ICommonOption[]
     量表拓展?: ICommonOption[]
-    专案拓展?: ICommonOption[]
     医生端_BMI曲线类型?: number
     签名形式?: 'CA签名并保存' | 'CA签名'
     签名方式?: '扫码(默认)' | '本地http签名'
@@ -75,7 +74,6 @@ export type ISystemConfig = Partial<{
     本地http签名净化?: boolean
     顶部工具栏隐藏?: boolean
     标签库维护非管理员启用?: boolean
-    标签管理非管理员启用?: boolean
     styles?: Partial<{
         compact: boolean
         darkTheme: boolean
