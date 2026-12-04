@@ -255,7 +255,7 @@ export function _MyBaseList<T extends { [x: string]: any, id?: TIdTypeCompatible
                     )
                 if (myBaseListService.current) {
                     // // 等初始化表单赋值
-                    // await sleep(240)
+                    await sleep(640)
                     init_or_click_search(initialSearchValue)
                     relayout()
                     inited.current = true
