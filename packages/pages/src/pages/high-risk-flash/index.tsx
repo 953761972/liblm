@@ -1,4 +1,4 @@
-import { AnyObject, isEmpty, isNil, request, size } from '@lm_fe/utils';
+import { isEmpty, isNil, request, size } from '@lm_fe/utils';
 import { get, map } from 'lodash';
 import React, { useEffect, useState } from 'react';
 import './index.less';
