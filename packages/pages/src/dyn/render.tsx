@@ -6,7 +6,7 @@ import { Col, Empty, Form, FormInstance, Row, Segmented, Statistic, Table, Tabs 
 import { ECharts } from "echarts";
 import React, { useEffect, useRef, useState } from 'react';
 import { IDynConfItem } from "./types";
-import { MyBaseList_FormSection } from "src/components";
+import { MyBaseList, MyBaseList_FormSection } from "src/components";
 function use_dataSource<T = AnyObject>(conf_item: IDynConfItem, form?: FormInstance) {
   const [data, set_data] = useState<T>()
   function data_fetch(search?: AnyObject) {
@@ -145,6 +145,12 @@ function Echart_Render({ conf_item }: { conf_item: IDynConfItem }) {
   </>
 }
 
+function BaseList_Render({ conf_item }: { conf_item: IDynConfItem }) {
+  const { inputProps = {}, render } = conf_item
+  const { table_preset } = inputProps
+  return <MyBaseList table_preset={table_preset} />
+}
+
 function Node_Render(props: { conf_item: IDynConfItem, }) {
   const { conf_item } = props
 
@@ -156,6 +162,7 @@ function Node_Render(props: { conf_item: IDynConfItem, }) {
     case "title": return <Title_Render conf_item={conf_item} />
     case "grid": return <Grid_Render conf_item={conf_item} />
     case 'iframe': return <IFrameRender conf_item={conf_item} />
+    case 'baselist': return <BaseList_Render conf_item={conf_item} />
     default: return null
   }
 }
