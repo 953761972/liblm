@@ -1,4 +1,4 @@
-import { isEmpty, isNil, request, size } from '@lm_fe/utils';
+import { AnyObject, isEmpty, isNil, request, size } from '@lm_fe/utils';
 import { get, map } from 'lodash';
 import React, { useEffect, useState } from 'react';
 import './index.less';
@@ -7,9 +7,13 @@ import { Empty } from 'antd';
 interface Iprops {
     id: TIdTypeCompatible;
 }
+interface IItem {
+    colName: string
+    news: { title: string, contents: { event: string, date: string }[] }[]
+}
 /**高危快讯弹窗模块 */
 export function HighRiskFlash({ id, ...prps }: Iprops) {
-    const [highriskData, setHighriskData] = useState(null);
+    const [highriskData, setHighriskData] = useState<IItem[]>();
     useEffect(() => {
         async function initData() {
             if (!id) return;
