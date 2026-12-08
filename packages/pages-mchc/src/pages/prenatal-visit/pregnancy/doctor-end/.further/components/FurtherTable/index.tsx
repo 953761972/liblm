@@ -1,16 +1,16 @@
 import { MyIcon, MyLazyComponent, Table_L } from '@lm_fe/components';
 import { OkButton } from '@lm_fe/components_m';
-import { mchcEnv, mchcLogger, mchcUtils } from '@lm_fe/env';
+import { mchcUtils } from '@lm_fe/env';
 import { BF_Wrap2, mchcModal__ } from '@lm_fe/pages';
 import { use_provoke } from '@lm_fe/provoke';
-import { IMchc_Doctor_Diagnoses, IMchc_Doctor_OutpatientHeaderInfo, IMchc_Doctor_RvisitInfoOfOutpatient, IMchc_Doctor_RvisitInfoOfOutpatient_Rvisit, IMchc_FormDescriptions_Field } from '@lm_fe/service';
-import { cloneDeep, copyText, expect_array, get, isObject, isString, request } from '@lm_fe/utils';
-import { Button, Col, message, Popconfirm, Row, Space, Tabs, Modal, Divider } from 'antd';
-import React, { useEffect, useRef, useState } from 'react';
+import { IMchc_Doctor_Diagnoses, IMchc_Doctor_OutpatientHeaderInfo, IMchc_Doctor_RvisitInfoOfOutpatient, IMchc_Doctor_RvisitInfoOfOutpatient_Rvisit } from '@lm_fe/service';
+import { get, request } from '@lm_fe/utils';
+import { Button, message, Modal, Popconfirm, Space, Tabs } from 'antd';
+import React, { useState } from 'react';
 import { filter_diagnoses } from '../../../.utils';
 import { filter_fds } from '../../utils';
+import { FurtherHistory } from './FurtherHistory';
 import styles from './index.module.less';
-import { FurtherHistory } from './FurtherHistory'
 interface IProps {
 	diagnosesList: IMchc_Doctor_Diagnoses[]
 	visitsData?: IMchc_Doctor_RvisitInfoOfOutpatient,

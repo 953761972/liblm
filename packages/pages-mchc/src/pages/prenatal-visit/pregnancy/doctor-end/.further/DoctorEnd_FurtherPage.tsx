@@ -7,9 +7,12 @@ import React, { useEffect, useRef, useState } from 'react';
 import FurtherForm from './components/FurtherForm';
 import FurtherSidebar from './components/FurtherSidebar';
 import FurtherTable from './components/FurtherTable';
+// import HighRiskModal from '../.components/HighRiskModal/HighRiskModal';
 import './index.less';
 import { filter_diagnoses } from '../.utils'
 import { HighRiskTableEntry, mchcModal__ } from '@lm_fe/pages';
+
+
 const single_id = mchcUtils.single_id
 export interface IDoctorEnd_FurtherProps {
   addon_btns?: (data?: Partial<IMchc_Doctor_RvisitInfoOfOutpatient_Rvisit>) => React.ReactNode
@@ -76,7 +79,9 @@ function DoctorEnd_Further(props: IDoctorEnd_FurtherProps) {
   function get_default_value(): AnyObject {
     return {
       // visitDate: getFutureDate(0),
-      gestationalWeek: headerInfo?.gesweek,
+      // gestationalWeek: headerInfo?.gesweek,
+      // 2026年11月30日
+      gestationalWeek: headerInfo?.curgesweek,
       outpatientNO: headerInfo?.outpatientNO,
       pregnancyId: outEmrId,
       outEmrId,
@@ -252,7 +257,7 @@ function DoctorEnd_Further(props: IDoctorEnd_FurtherProps) {
       }
 
 
-
+      {/* <HighRiskModal id={id} /> */}
       <div className="further-content">
         <FurtherTable
           diagnosesList={diagnosesList}

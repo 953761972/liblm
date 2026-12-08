@@ -1,10 +1,9 @@
 import React, { useContext, useCallback, useEffect, useState } from 'react';
-import request from '@/lib/request';
+import { request } from "@lm_fe/utils";
 import { Modal, Space } from 'antd';
 import { map, get } from 'lodash';
 import './index.less';
-import { OnlyShowText } from '@/pages/highrisk-management/phone-call-review-timeout/list/components/Modal';
-import { showMenu } from 'react-contextmenu';
+
 interface Iprops {
   visible: boolean;
   onCancle: Function;
@@ -19,7 +18,7 @@ export default function HighRiskModal({ visible, onCancle, onShow, id, ...prps }
     async function initData() {
       if (!id) return;
       const data: any = await request.get('/api/doctor/getRiskNewsFlash?id=' + id);
-      setHighriskData(data);
+      setHighriskData(data?.data);
     }
     initData();
   }, [id]);
@@ -37,12 +36,12 @@ export default function HighRiskModal({ visible, onCancle, onShow, id, ...prps }
       </div>
     );
   }
-  return !highriskData ? null : (
+  return (
     <Modal
+      centered
       className="high-risk-container"
       title="高危快讯"
-      open={visible}
-      // style={{ top: '48px' }}
+      open={true}
       width={1095}
       onCancel={handleCancel}
       footer={renderFooter()}

@@ -31,7 +31,6 @@ export default function HeaderInfoInner(props: IHeaderInfoProps) {
 
     const {
         头部信息拓展,
-        专案拓展 = [],
         量表拓展 = [],
         护士端_禁止编辑高危因素_传染病,
         highriskType,

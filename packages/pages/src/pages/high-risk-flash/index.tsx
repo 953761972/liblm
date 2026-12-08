@@ -7,9 +7,13 @@ import { Empty } from 'antd';
 interface Iprops {
     id: TIdTypeCompatible;
 }
+interface IItem {
+    colName: string
+    news: { title: string, contents: { event: string, date: string }[] }[]
+}
 /**高危快讯弹窗模块 */
 export function HighRiskFlash({ id, ...prps }: Iprops) {
-    const [highriskData, setHighriskData] = useState(null);
+    const [highriskData, setHighriskData] = useState<IItem[]>();
     useEffect(() => {
         async function initData() {
             if (!id) return;
@@ -25,7 +29,7 @@ export function HighRiskFlash({ id, ...prps }: Iprops) {
 
 
     return (
-        <div>
+        <div className="high-risk-container">
             {map(highriskData, (item, index) => {
                 return (
                     <div className="mian-content">
