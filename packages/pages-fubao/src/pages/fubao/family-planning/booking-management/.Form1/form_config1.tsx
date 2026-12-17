@@ -1,8 +1,6 @@
-import { form_validate } from "@lm_fe/components";
 import { rt_ctx } from "@lm_fe/env";
 import { pressure_fd } from "@lm_fe/pages";
 import { defineFormConfig } from "@lm_fe/service";
-import { FormInstance } from "antd";
 
 const ctx = rt_ctx
 

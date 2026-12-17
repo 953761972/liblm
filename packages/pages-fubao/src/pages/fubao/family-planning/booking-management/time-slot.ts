@@ -115,3 +115,95 @@ export function getTimeSlotRangeByValues(values: any[]) {
     periodEnd: sorted[sorted.length - 1].periodEnd,
   };
 }
+
+let latestAppointmentTimeSlotSummary = '';
+let appointmentTimeSlotRequestSeq = 0;
+
+export function setLatestAppointmentTimeSlotSummary(value: string) {
+  latestAppointmentTimeSlotSummary = value || '';
+}
+
+export function getLatestAppointmentTimeSlotSummary() {
+  return latestAppointmentTimeSlotSummary;
+}
+
+export function timeToMinutes(value: string): number {
+  const [hour, minute] = String(value || '').slice(0, 5).split(':').map(Number);
+  return (hour || 0) * 60 + (minute || 0);
+}
+
+export function normalizeFormTime(value: any): string {
+  if (!value) return '';
+  if (typeof value === 'string') return value === '额外增加' ? value : value.slice(0, 5);
+  const parsed = dayjs(value);
+  return parsed.isValid() ? parsed.format('HH:mm') : '';
+}
+
+export async function refreshAppointmentTimeSlotOptions(
+  form: any,
+  dateValue: any,
+  operationValue: any,
+  excludeId?: number,
+) {
+  if (!form) return;
+  const seq = ++appointmentTimeSlotRequestSeq;
+  const options = await loadAppointmentTimeSlotOptions(
+    dateValue || form.getFieldValue('appointmentDate'),
+    operationValue || form.getFieldValue('operationNameList') || form.getFieldValue('operationName'),
+    excludeId || form.getFieldValue('id'),
+  );
+  if (seq !== appointmentTimeSlotRequestSeq) return;
+  ctx.mchcEvent.emit('my_form', {
+    action: 'set_options',
+    name: 'appointmentTimeSlotValues',
+    data: options.map((item) => ({ value: item.value, label: item.label })),
+    type: 'item',
+  });
+
+  const rawSelectedValues = form.getFieldValue('appointmentTimeSlotValues');
+  const selectedValues = Array.isArray(rawSelectedValues)
+    ? rawSelectedValues
+    : String(rawSelectedValues || '').split(',').filter(Boolean);
+  if (selectedValues.length) {
+    const selectedOptions = options.filter((item) => selectedValues.includes(item.value));
+    if (selectedOptions.length) {
+      const sorted = [...selectedOptions].sort((a, b) => timeToMinutes(a.periodStart) - timeToMinutes(b.periodStart));
+      setLatestAppointmentTimeSlotSummary(sorted[0].isExtra
+        ? '额外增加'
+        : `${sorted[0].periodStart}-${sorted[sorted.length - 1].periodEnd}`);
+    }
+    return;
+  }
+
+  const rangeStart = normalizeFormTime(form.getFieldValue('appointmentTimeRangeStart'));
+  const rangeEnd = normalizeFormTime(form.getFieldValue('appointmentTimeRangeEnd'));
+  if (!rangeStart || !rangeEnd) return;
+  if (rangeStart === '额外增加' || rangeEnd === '额外增加') {
+    setLatestAppointmentTimeSlotSummary('额外增加');
+    form.setFieldsValue({ appointmentTimeSlotValues: 'extra' });
+    return;
+  }
+  const matchedValues = options
+    .filter((item) => !item.isExtra
+      && timeToMinutes(item.periodStart) >= timeToMinutes(rangeStart)
+      && timeToMinutes(item.periodEnd) <= timeToMinutes(rangeEnd))
+    .map((item) => item.value);
+  if (matchedValues.length) {
+    setLatestAppointmentTimeSlotSummary(`${rangeStart}-${rangeEnd}`);
+    form.setFieldsValue({ appointmentTimeSlotValues: matchedValues.join(',') });
+  }
+}
+
+/**
+ * BF_Wrap2 动态表单脚本执行时拿不到本模块的闭包，这里把 helper 挂到 ctx.props，
+ * 保证弹窗配置既能动态下发，也能复用当前时间段选择和提交逻辑。
+ */
+export const bookingFormHelpers = {
+  splitOperationNameValues,
+  getTimeSlotRangeByValues,
+  refreshAppointmentTimeSlotOptions,
+  normalizeFormTime,
+  timeToMinutes,
+  setLatestAppointmentTimeSlotSummary,
+  getLatestAppointmentTimeSlotSummary,
+};

@@ -1,85 +1,8 @@
-import { form_validate } from "@lm_fe/components";
 import { rt_ctx } from "@lm_fe/env";
 import { defineFormConfig } from "@lm_fe/service";
 import { FormInstance } from "antd";
-import dayjs from "dayjs";
-import {
-  getTimeSlotRangeByValues,
-  loadAppointmentTimeSlotOptions,
-  splitOperationNameValues,
-} from "../time-slot";
 
-const ctx = rt_ctx
-let latestAppointmentTimeSlotSummary = '';
-let appointmentTimeSlotRequestSeq = 0;
-
-const timeToMinutes = (value: string) => {
-  const [hour, minute] = String(value || '').slice(0, 5).split(':').map(Number);
-  return (hour || 0) * 60 + (minute || 0);
-};
-
-const normalizeFormTime = (value: any) => {
-  if (!value) return '';
-  if (typeof value === 'string') return value === '额外增加' ? value : value.slice(0, 5);
-  const parsed = dayjs(value);
-  return parsed.isValid() ? parsed.format('HH:mm') : '';
-};
-
-export async function refreshAppointmentTimeSlotOptions(
-  form: FormInstance,
-  dateValue: any,
-  operationValue: any,
-  excludeId?: number,
-) {
-  if (!form) return;
-  const seq = ++appointmentTimeSlotRequestSeq;
-  const options = await loadAppointmentTimeSlotOptions(
-    dateValue || form.getFieldValue('appointmentDate'),
-    operationValue || form.getFieldValue('operationNameList') || form.getFieldValue('operationName'),
-    excludeId || form.getFieldValue('id'),
-  );
-  if (seq !== appointmentTimeSlotRequestSeq) return;
-  ctx.mchcEvent.emit('my_form', {
-    action: 'set_options',
-    name: 'appointmentTimeSlotValues',
-    data: options.map((item) => ({ value: item.value, label: item.label })),
-    type: 'item',
-  });
-
-  const rawSelectedValues = form.getFieldValue('appointmentTimeSlotValues');
-  const selectedValues = Array.isArray(rawSelectedValues)
-    ? rawSelectedValues
-    : String(rawSelectedValues || '').split(',').filter(Boolean);
-  if (selectedValues.length) {
-    const selectedOptions = options.filter((item) => selectedValues.includes(item.value));
-    if (selectedOptions.length) {
-      const sorted = [...selectedOptions].sort((a, b) => timeToMinutes(a.periodStart) - timeToMinutes(b.periodStart));
-      latestAppointmentTimeSlotSummary = sorted[0].isExtra
-        ? '额外增加'
-        : `${sorted[0].periodStart}-${sorted[sorted.length - 1].periodEnd}`;
-    }
-    return;
-  }
-
-  const rangeStart = normalizeFormTime(form.getFieldValue('appointmentTimeRangeStart'));
-  const rangeEnd = normalizeFormTime(form.getFieldValue('appointmentTimeRangeEnd'));
-  if (!rangeStart || !rangeEnd) return;
-  if (rangeStart === '额外增加' || rangeEnd === '额外增加') {
-    latestAppointmentTimeSlotSummary = '额外增加';
-    form.setFieldsValue({ appointmentTimeSlotValues: 'extra' });
-    return;
-  }
-  const matchedValues = options
-    .filter((item) => !item.isExtra
-      && timeToMinutes(item.periodStart) >= timeToMinutes(rangeStart)
-      && timeToMinutes(item.periodEnd) <= timeToMinutes(rangeEnd))
-    .map((item) => item.value);
-  if (matchedValues.length) {
-    latestAppointmentTimeSlotSummary = `${rangeStart}-${rangeEnd}`;
-    form.setFieldsValue({ appointmentTimeSlotValues: matchedValues.join(',') });
-  }
-}
-
+const ctx = rt_ctx;
 
 export default defineFormConfig(
   [
@@ -369,7 +292,9 @@ export default defineFormConfig(
             popupMatchSelectWidth: false,
           } as any,
           processLocal(v: any, form: FormInstance, conf) {
-            const names = splitOperationNameValues(v);
+            const helpers = (ctx.props as any)?.bookingHelpers;
+            if (!helpers) return v;
+            const names = helpers.splitOperationNameValues(v);
             form.setFieldsValue({
               operationName: names.join(','),
               appointmentTimeSlotValues: '',
@@ -377,12 +302,12 @@ export default defineFormConfig(
               appointmentTimeRangeEnd: undefined,
               appointmentMorningOrAfternoon: undefined,
             });
-            latestAppointmentTimeSlotSummary = '';
+            helpers.setLatestAppointmentTimeSlotSummary('');
             ctx.mchcEvent.emit('custom_msg', {
               type: 'ts',
               data: { operationName: names.join(','), schedulingDate: form.getFieldValue('appointmentDate') },
             });
-            refreshAppointmentTimeSlotOptions(form, form.getFieldValue('appointmentDate'), names, form.getFieldValue('id'));
+            helpers.refreshAppointmentTimeSlotOptions(form, form.getFieldValue('appointmentDate'), names, form.getFieldValue('id'));
             return names.join(',');
           },
         },
@@ -407,8 +332,9 @@ export default defineFormConfig(
               appointmentTimeRangeStart: undefined,
               appointmentTimeRangeEnd: undefined,
             })
-            latestAppointmentTimeSlotSummary = '';
-            refreshAppointmentTimeSlotOptions(form, v, [], form.getFieldValue('id'));
+            const helpers = (ctx.props as any)?.bookingHelpers;
+            helpers?.setLatestAppointmentTimeSlotSummary('');
+            helpers?.refreshAppointmentTimeSlotOptions(form, v, [], form.getFieldValue('id'));
             const schedulingDate = ctx.utils.formatDate(v)
             ctx.request.get('/api/family/planning/getOpenSurgicalBySchedulingDate', { params: { 'schedulingDate.equals': schedulingDate }, unboxing: true }).then(res => {
               const options = ctx.utils.expect_array(res.data)
@@ -484,15 +410,17 @@ export default defineFormConfig(
             mode: 'multiple',
             marshal: 0,
             maxTagCount: 0,
-            maxTagPlaceholder: () => latestAppointmentTimeSlotSummary,
+            maxTagPlaceholder: () => (ctx.props as any)?.bookingHelpers?.getLatestAppointmentTimeSlotSummary?.() || '',
             popupMatchSelectWidth: false,
           } as any,
           processLocal(v: any, form: FormInstance) {
             const values = Array.isArray(v)
               ? v
               : (typeof v === 'string' && v ? v.split(',').filter(Boolean) : []);
+            const helpers = (ctx.props as any)?.bookingHelpers;
+            if (!helpers) return v;
             if (values.includes('extra')) {
-              latestAppointmentTimeSlotSummary = '额外增加';
+              helpers.setLatestAppointmentTimeSlotSummary('额外增加');
               form.setFieldsValue({
                 appointmentTimeRangeStart: '额外增加',
                 appointmentTimeRangeEnd: '额外增加',
@@ -500,9 +428,9 @@ export default defineFormConfig(
               });
               return 'extra';
             }
-            const range = getTimeSlotRangeByValues(values);
+            const range = helpers.getTimeSlotRangeByValues(values);
             if (!range) {
-              latestAppointmentTimeSlotSummary = '';
+              helpers.setLatestAppointmentTimeSlotSummary('');
               form.setFieldsValue({
                 appointmentTimeRangeStart: undefined,
                 appointmentTimeRangeEnd: undefined,
@@ -510,11 +438,11 @@ export default defineFormConfig(
               });
               return values.join(',');
             }
-            latestAppointmentTimeSlotSummary = `${range.periodStart}-${range.periodEnd}`;
+            helpers.setLatestAppointmentTimeSlotSummary(`${range.periodStart}-${range.periodEnd}`);
             form.setFieldsValue({
               appointmentTimeRangeStart: range.periodStart,
               appointmentTimeRangeEnd: range.periodEnd,
-              appointmentMorningOrAfternoon: timeToMinutes(range.periodStart) < 12 * 60 ? '上午' : '下午',
+              appointmentMorningOrAfternoon: helpers.timeToMinutes(range.periodStart) < 12 * 60 ? '上午' : '下午',
             });
             return values.join(',');
           },
@@ -569,21 +497,21 @@ export default defineFormConfig(
           if (!form) return
           return ctx.mchcEnv.validate_form(form)
             .then(values => {
+              const helpers = (ctx.props as any)?.bookingHelpers;
               values.progressStatus = values.backfill ? 3 : 2
               values.appointmentDate = ctx.utils.formatDate(values.appointmentDate)
-              values.operationName = splitOperationNameValues(values.operationNameList || values.operationName).join(',')
-              values.appointmentTimeRangeStart = normalizeFormTime(values.appointmentTimeRangeStart)
-              values.appointmentTimeRangeEnd = normalizeFormTime(values.appointmentTimeRangeEnd)
+              values.operationName = helpers?.splitOperationNameValues(values.operationNameList || values.operationName).join(',') || values.operationName
+              values.appointmentTimeRangeStart = helpers?.normalizeFormTime(values.appointmentTimeRangeStart) || ''
+              values.appointmentTimeRangeEnd = helpers?.normalizeFormTime(values.appointmentTimeRangeEnd) || ''
               delete values.operationNameList
               delete values.appointmentTimeSlotValues
               return ctx.request.post('/api/family/planning/updateAppointmentSurgery', values, {})
                 .then(r => {
                   const saved = ctx.utils.get(r, 'data.data')
                   if (saved) {
-                    form.setFieldsValue({
-                      ...saved,
-                      operationNameList: splitOperationNameValues(saved.operationName).join(','),
-                    })
+                    form.setFieldsValue(Object.assign({}, saved, {
+                      operationNameList: (ctx.props as any)?.bookingHelpers?.splitOperationNameValues(saved.operationName).join(',') || saved.operationName,
+                    }))
                   }
                 })
             })
