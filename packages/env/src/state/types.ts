@@ -40,6 +40,7 @@ export type ISystemConfig = Partial<{
     高危管理_允许手输传染病: boolean
     高危管理_允许手输高危: boolean
     高危管理_隐藏高危筛查: boolean
+    高危因素树完整展示?: boolean
     护士端_审核禁用保存: boolean
     护士端_保存并审核: boolean
     医生端_禁用首诊纠正预产期: boolean
