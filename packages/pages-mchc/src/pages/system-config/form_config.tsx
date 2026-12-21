@@ -574,6 +574,12 @@ export default defineFormConfig(
                     layout: '1/3',
                 },
                 {
+                    label: '高危因素树完整展示',
+                    name: '高危因素树完整展示',
+                    inputType: 'MSW',
+                    layout: '1/3',
+                },
+                {
                     label: '护士端_禁止打开高危管理',
                     name: '护士端_禁止编辑高危因素_传染病',
                     inputType: 'MS',
