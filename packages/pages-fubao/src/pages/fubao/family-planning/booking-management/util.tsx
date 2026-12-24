@@ -277,6 +277,33 @@ export function checkDisabledHalfDay(scheduleData?: IModel_FamilyPlaningScheduli
     ((type === '上午' ? scheduleData?.morningReservationNum : scheduleData?.afternoonReservationNum) ?? 0) >= 25
   );
 }
+
+/**
+ * 当前日期是否为当天下午。
+ */
+export function isTodayAfternoon(date: Dayjs, type?: TMorningOrAfternoon) {
+  if (!date || !type) return false;
+  const now = dayjs();
+  return date.isSame(now, 'day') && type === '下午' && now.hour() >= 12;
+}
+
+/**
+ * 是否可以走补录入口：
+ * 1. 日期已经过期（昨天、当天上午已过等）；
+ * 2. 当天下午已经进入下午时段，且常规排班被禁用（未开放/已满/无排班），
+ *    此时不直接禁用鼠标，而是允许补录。
+ */
+export function canBackfillHalfDay(
+  date: Dayjs,
+  type?: TMorningOrAfternoon,
+  scheduleData?: IModel_FamilyPlaningSchedulingDetails,
+  residueOpen = true,
+) {
+  if (!date || !type) return false;
+  if (isAppointmentExpired(date, { appointmentMorningOrAfternoon: type })) return true;
+  if (!isTodayAfternoon(date, type)) return false;
+  return checkDisabledHalfDay(scheduleData, type) || !residueOpen;
+}
 export function getWeekStartEnd(date: Dayjs) {
   return [date.startOf('week'), date.endOf('week')];
 }

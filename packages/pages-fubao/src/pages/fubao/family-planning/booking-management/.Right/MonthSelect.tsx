@@ -3,7 +3,7 @@ import React, { useMemo } from 'react';
 import { IBaseProps } from '.';
 import DropContainer from '../components/drop-continer';
 import { OPERATION_NAME_MAP, START_HOUR } from '../constant';
-import { checkDisabledHalfDay, getOperationNum, handleIsBefore } from '../util';
+import { checkDisabledHalfDay, getOperationNum, handleIsBefore, isTodayAfternoon } from '../util';
 interface IProps extends IBaseProps {}
 export default function DateSelect(props: IProps) {
   const { findColor2, dd, selectedDate, setSelectedDate, setMode, scheduleArr } = props;
@@ -50,7 +50,9 @@ export default function DateSelect(props: IProps) {
                   const targetStartMoment = startMoment.clone().add(colIndex, 'day');
 
                   const scheduling = scheduleArr.find((_) => _.schedulingDate.isSame(targetStartMoment, 'day'));
-                  const disabled = checkDisabledHalfDay(scheduling, '上午') && checkDisabledHalfDay(scheduling, '下午');
+                  const disabled = checkDisabledHalfDay(scheduling, '上午')
+                    && checkDisabledHalfDay(scheduling, '下午')
+                    && !isTodayAfternoon(targetStartMoment, '下午');
                   const isInThisMonth = targetStartMoment.isSame(selectedDate, 'month');
                   const { left: dayLeft, isOpen: isDayOpen } = getOperationNum(scheduling);
 

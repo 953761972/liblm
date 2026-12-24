@@ -4,11 +4,11 @@ import { PlusOutlined, PlusCircleOutlined } from '@ant-design/icons';
 import { IBaseProps } from '.';
 import DropContainer from '../components/drop-continer';
 import {
+  canBackfillHalfDay,
   checkDisabledHalfDay,
   getAppointmentTimeRangeText,
   getOperationNameList,
   getWeekStartEnd,
-  isAppointmentExpired,
   openBackfillBooking,
   open_booking,
   getOperationNum,
@@ -94,11 +94,12 @@ export default function DateSelect(props: IProps) {
                   const targetStartMoment = startDayOfWeek.clone().add(colIndex, 'day');
                   const item = realDataArr.filter((_) => _.appointmentDate.isSame(targetStartMoment, 'day'));
                   const scheduling = scheduleArr.find((_) => _.schedulingDate.isSame(targetStartMoment, 'day'));
-                  const isExpired = isAppointmentExpired(targetStartMoment, { appointmentMorningOrAfternoon: morningOrAfternoon });
-                  const disabled = checkDisabledHalfDay(scheduling, morningOrAfternoon) && !isExpired;
                   const isToday = targetStartMoment.isSame(dayjs(), 'day');
                   const residueObj = getResidue(activeOperationType, scheduling);
-                  const addButtonLabel = isExpired ? '补录' : '添加';
+                  const residueOpen = !!get(residueObj, 'isOpen');
+                  const isBackfill = canBackfillHalfDay(targetStartMoment, morningOrAfternoon, scheduling, residueOpen);
+                  const disabled = checkDisabledHalfDay(scheduling, morningOrAfternoon) && !isBackfill;
+                  const addButtonLabel = isBackfill ? '补录' : '添加';
 
                   return (
                     <td
@@ -164,7 +165,7 @@ export default function DateSelect(props: IProps) {
                           {get(residueObj, 'isOpen') && Object.keys(residueObj).length > 1 ? (
                             <Popover content={renderResidueContent(residueObj)} title="">
                               <Button
-                                className={`week-add-button ${!get(residueObj, 'isOpen') ? 'disabled' : ''}`}
+                                className={`week-add-button ${!residueOpen ? 'disabled' : ''}`}
                                 hidden={disabled}
                                 type="dashed"
                                 block
@@ -176,7 +177,7 @@ export default function DateSelect(props: IProps) {
                                   bottom: 0,
                                 }}
                                 onClick={() =>
-                                  isExpired
+                                  isBackfill
                                     ? openBackfillBooking(
                                         targetStartMoment,
                                         { appointmentMorningOrAfternoon: morningOrAfternoon },
@@ -198,7 +199,7 @@ export default function DateSelect(props: IProps) {
                             </Popover>
                           ) : (
                             <Button
-                              className={`week-add-button ${!get(residueObj, 'isOpen') ? 'disabled' : ''}`}
+                              className={`week-add-button ${!isBackfill && !residueOpen ? 'disabled' : ''}`}
                               hidden={disabled}
                               type="dashed"
                               block
@@ -208,13 +209,13 @@ export default function DateSelect(props: IProps) {
                                 //color: `${!get(residueObj, 'isOpen') ? 'rgba(130,140,153,0.2)' : '#5A6676'}`,
                                 position: 'sticky',
                                 bottom: 0,
-                                cursor: `${!get(residueObj, 'isOpen') ? 'not-allowed' : 'pointer'}`,
+                                cursor: `${!isBackfill && !residueOpen ? 'not-allowed' : 'pointer'}`,
                               }}
                               onClick={
-                                !get(residueObj, 'isOpen')
+                                !isBackfill && !residueOpen
                                   ? () => {}
                                   : () =>
-                                      isExpired
+                                      isBackfill
                                         ? openBackfillBooking(
                                             targetStartMoment,
                                             { appointmentMorningOrAfternoon: morningOrAfternoon },
