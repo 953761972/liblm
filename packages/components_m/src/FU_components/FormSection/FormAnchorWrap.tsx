@@ -18,10 +18,10 @@ function FormAnchorWrap({ bf_config, children }: { bf_config: any; children: Rea
             set_form_anchor(anchor as any)
         }
 
-        return () => {}
+        return () => { }
     }, [bf_config])
 
-    if (!form_anchor || isEmpty(form_anchor)) return <div style={{ height: '100%', overflowY: 'auto' }}>{children}</div>
+    if (!form_anchor || isEmpty(form_anchor)) return <div style={{ height: '100%', overflowY: 'auto', overflowX: 'hidden' }}>{children}</div>
 
     return (
         <div
