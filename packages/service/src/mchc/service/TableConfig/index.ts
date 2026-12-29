@@ -160,6 +160,7 @@ class Mchc_TableConfig_Service extends ModelService<IMchc_TableConfig> {
                 tc_convert_fn_wrapped_str(cloned_ip, 'gen_obj')
                 tc_convert_fn_wrapped_str(cloned_ip, 'onFocus')
                 tc_convert_fn_wrapped_str(cloned_ip, 'onBlur')
+                tc_convert_fn_wrapped_str(cloned_ip, 'maxTagPlaceholder')
 
                 if (cloned_ip.fds) {
                     cloned_ip.fds = this.format_fd_arr(cloned_ip.fds)

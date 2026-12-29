@@ -12,12 +12,12 @@ import DropContainer from '../components/drop-continer';
 import { OPERATION_ARR } from '../constant';
 import { TMorningOrAfternoon } from '../type';
 import {
+  canBackfillHalfDay,
   checkDisabledHalfDay,
   getAppointmentTimeRangeText,
   getOperationNameList,
   getResidue,
   handleIsBefore,
-  isAppointmentExpired,
   openBackfillBooking,
   open_booking,
 } from '../util';
@@ -31,10 +31,13 @@ export default function DateSelect(props: IProps) {
   const rowHeight = `calc((100% - 30px) / ${morningNum + afternoonNum} + 10px)`;
 
   const residueObj = getResidue(activeOperationType, scheduleDataOfThisDay);
+  const residueOpen = !!get(residueObj, 'isOpen');
+  const canBackfillTodayAfternoon = canBackfillHalfDay(selectedDate, '下午', scheduleDataOfThisDay, true);
 
   const getDateTips = () => {
     const attendanceSet = get(scheduleDataOfThisDay, 'attendanceSet');
     if (attendanceSet === 0) {
+      if (canBackfillTodayAfternoon) return <></>;
       return (
         <div className="date-tips-day date-tips">
           <span className="disabled-img"></span>
@@ -43,6 +46,7 @@ export default function DateSelect(props: IProps) {
       );
     }
     if (attendanceSet === 1) {
+      if (canBackfillTodayAfternoon) return <></>;
       return (
         <div className="date-tips-afternoon date-tips">
           <span className="disabled-img"></span>
@@ -74,8 +78,13 @@ export default function DateSelect(props: IProps) {
               const realRowIndex = morningOrAfternoon === '上午' ? rowIndex : rowIndex - morningNum;
               const realDataArr = bookingData.filter((_) => _.appointmentMorningOrAfternoon === morningOrAfternoon);
 
-              const isExpired = isAppointmentExpired(selectedDate, { appointmentMorningOrAfternoon: morningOrAfternoon });
-              const disabled = checkDisabledHalfDay(scheduleDataOfThisDay, morningOrAfternoon) && !isExpired;
+              const isBackfill = canBackfillHalfDay(
+                selectedDate,
+                morningOrAfternoon,
+                scheduleDataOfThisDay,
+                residueOpen,
+              );
+              const disabled = checkDisabledHalfDay(scheduleDataOfThisDay, morningOrAfternoon) && !isBackfill;
 
               return (
                 <tr key={rowIndex} style={{ height: rowHeight }}>
@@ -216,13 +225,13 @@ export default function DateSelect(props: IProps) {
                                 </div>
                               </div>
                             ) : (
-                              (disabled || !get(residueObj, 'isOpen'))
+                              (!isBackfill && (disabled || !residueOpen))
                                 ? null
                                 : <div
                                   className={`date-booking-button ${realDataArr.length === realIndex ? 'visible' : ''}`}
-                                  title={isExpired ? '补录' : '添加或拖动预约'}
+                                  title={isBackfill ? '补录' : '添加或拖动预约'}
                                   onClick={() =>
-                                    isExpired
+                                    isBackfill
                                       ? openBackfillBooking(
                                           selectedDate,
                                           { appointmentMorningOrAfternoon: morningOrAfternoon },
@@ -247,7 +256,7 @@ export default function DateSelect(props: IProps) {
                                   }}
                                 >
                                   <PlusCircleOutlined style={{ marginRight: 4 }} />
-                                  {isExpired ? '补录' : '添加或拖动预约'}
+                                  {isBackfill ? '补录' : '添加或拖动预约'}
                                 </div>
                             )}
                           </DropContainer>

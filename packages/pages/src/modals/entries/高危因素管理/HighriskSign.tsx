@@ -270,8 +270,9 @@ export function HighriskSign_高危因素管理(props: IProps) {
 
     function renderhiskTree() {
         const highriskVersion = mchcConfig.get('highriskVersion')
-        const is_全国 = highriskVersion === 23
-        if (is_全国 || mchcEnv.is('华医') || mchcEnv.is('南医增城')) {
+        const 高危因素树完整展示 = mchcConfig.get('高危因素树完整展示')
+        const is_render_tree_1 = (高危因素树完整展示 ?? highriskVersion === 23)
+        if (is_render_tree_1 || mchcEnv.is('华医') || mchcEnv.is('南医增城')) {
             return render_tree_1()
         } else {
             return render_tree_3()

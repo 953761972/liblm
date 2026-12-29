@@ -1,10 +1,11 @@
-import { form_validate } from "@lm_fe/components";
-import { rt_ctx } from "@lm_fe/env";
+import type { IRTCtx } from "@lm_fe/env";
 import { pressure_fd } from "@lm_fe/pages";
 import { defineFormConfig } from "@lm_fe/service";
-import { FormInstance } from "antd";
 
-const ctx = rt_ctx
+// 该配置会被 SMchc_TableConfig.process_local 序列化到 table_config，
+// 函数执行时由动态脚本注入 ctx。这里不要声明模块级 const ctx，
+// 否则 Rollup 会因同 chunk 重名将其改名为 ctx$1。
+declare const ctx: IRTCtx;
 
 
 export default defineFormConfig(

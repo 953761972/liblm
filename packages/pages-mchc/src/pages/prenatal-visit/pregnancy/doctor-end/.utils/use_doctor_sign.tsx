@@ -7,7 +7,10 @@ import { use_provoke } from '@lm_fe/provoke';
 
 
 function has_sign_id(data?: AnyObject) {
-    return data?.id !== undefined && data?.id !== null && data?.id !== ''
+    return (
+        (data?.id !== undefined && data?.id !== null && data?.id !== '') ||
+        (data?.prenatalVisitId !== undefined && data?.prenatalVisitId !== null && data?.prenatalVisitId !== '')
+    )
 }
 function is_qrcode_response(data?: AnyObject) {
     return isString(data?.data) && (data?.msg === '请扫码授权' || !!data?.qrCodeIdentity)
