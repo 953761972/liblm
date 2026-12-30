@@ -188,21 +188,21 @@ export default defineFormConfig(
                             layout: '1/2',
                         },
 
- 
-                        // {
-                        //     label: '量表拓展',
-                        //     name: '量表拓展',
-                        //     inputType: 'MyEditTable',
-                        //     inputProps: {
-                        //         marshal: 0,
-                        //         formDescriptions: [
-                        //             { label: '标题', name: 'label', inputType: 'MA' },
-                        //             { label: '标识', name: 'value', inputType: 'MA', width: 100 },
-                        //             { label: '禁用', name: 'disabled', inputType: 'MSW', width: 100 },
-                        //         ],
-                        //     },
-                        //     layout: '1/2',
-                        // },
+
+                        {
+                            label: '量表拓展',
+                            name: '量表拓展',
+                            inputType: 'MyEditTable',
+                            inputProps: {
+                                marshal: 0,
+                                formDescriptions: [
+                                    { label: '标题', name: 'label', inputType: 'MA' },
+                                    { label: '标识', name: 'value', inputType: 'MA', width: 100 },
+                                    { label: '禁用', name: 'disabled', inputType: 'MSW', width: 100 },
+                                ],
+                            },
+                            layout: '1/2',
+                        },
                         {
                             label: '禁用量表自动弹出',
                             name: '禁用量表自动弹出',
